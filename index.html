@@ -4049,7 +4049,7 @@ var PRODUCTS = {
     {no:166,kode:"12J.PCSP5.M025J801XX",desc:"IMPLORA PERFECT SHIELD SUNSCREEN SPF 50 PA ++++ (48x25ML)"}
   ],
   boots:[
-+    {no:1,kode:"12J.PCDKI.G001C101XX",desc:"IMPLORA DAYTODAY SERIES KEYCHAIN LIP BULLET 01 INTENTION (24X12X1,5GR)"},
+    {no:1,kode:"12J.PCDKI.G001C101XX",desc:"IMPLORA DAYTODAY SERIES KEYCHAIN LIP BULLET 01 INTENTION (24X12X1,5GR)"},
     {no:2,kode:"12J.PCDKH.G001C101XX",desc:"IMPLORA DAYTODAY SERIES KEYCHAIN LIP BULLET 02 HABITUAL (24X12X1,5GR)"},
     {no:3,kode:"12J.PCDKE.G001C101XX",desc:"IMPLORA DAYTODAY SERIES KEYCHAIN LIP BULLET 03 EXTRAORDINARY (24X12X1,5GR)"},
     {no:4,kode:"12J.PCDKA.G001C101XX",desc:"IMPLORA DAYTODAY SERIES KEYCHAIN LIP BULLET 04 ATTENTION (24X12X1,5GR)"},
@@ -4408,10 +4408,20 @@ var STORE_DB=[
 
 // ================================================================
 // REPOSITORY — daftar kode toko yang masuk channel Repository
-// (selain kode di bawah ini, otomatis masuk ke History)
+// Untuk Boots: 12 toko pilihan masuk Repository, 15 toko lainnya masuk History.
 // ================================================================
-var REPOSITORY_STORE_CODES=['GPK','ICM','NBM','BUP','CIM','GGP','LHI','PPG','CPJ','KJI','MCJ','MKK','PZK','PFT','LWK','PCB','TCB','KCS','GMM','LCK','MMB','PMB','MAG','MKG','MOI','SNM','CMM','CCM','BTM','1004','1002','7001','1003','1007','1005','7005'];
-function isRepoStore(code){return REPOSITORY_STORE_CODES.indexOf(code)>=0;}
+var REPOSITORY_STORE_CODES=['GPK','ICM','NBM','BUP','CIM','GGP','LHI','PPG','CPJ','KJI','MCJ','MKK','PZK','PFT','LWK','PCB','TCB','KCS','GMM','LCK','MMB','PMB','MAG','MKG','MOI','SNM','CMM','CCM','BTM','1004','1002','7001','1003','1007','1005','7005',
+  'F105','F112','F111','F118','F127','F138','F140','F141','F143','F145','F153','F154'];
+var REPOSITORY_BOOT_STORE_NAMES=['boots sogo kota kasablanka','boots mall kelapa gading','boots cibinong city mall','boots aeon tanjung barat','boots trans studio mall cibubur','boots aeon mall deltamas','boots harapan indah avenue bekasi','boots grand galaxy park','boots living world kota wisata','boots living world grand wisata','boots setiabudi','boots mall artha gading'];
+function normalizeStoreName(name){return String(name||'').toLowerCase().replace(/[|]/g,' ').replace(/\s+/g,' ').trim();}
+function isRepoStore(code,name){
+  if(REPOSITORY_STORE_CODES.indexOf(String(code||'').toUpperCase())>=0)return true;
+  var n=normalizeStoreName(name);
+  for(var i=0;i<REPOSITORY_BOOT_STORE_NAMES.length;i++){
+    if(n.indexOf(REPOSITORY_BOOT_STORE_NAMES[i])>=0)return true;
+  }
+  return false;
+}
 
 // ================================================================
 // UNDO/REDO
@@ -4450,7 +4460,11 @@ function doRedo(){if(_redoStack.length===0)return;var entry=_redoStack.pop();var
 // ================================================================
 var GEN_FIELD_KEYS=['bw','la','rr','rp','gu'];
 var GEN_INTENSITY_RANGE={low:[1,2],medium:[3,4],high:[5,5]};
-function getProdsFor(sheet){return PRODUCTS[String(sheet||'').toLowerCase()]||[];}
+function getProdsFor(sheet){
+  var key=String(sheet||'').toLowerCase();
+  if(key==='boots')return PRODUCTS.boots;
+  return PRODUCTS[key]||[];
+}
 function genRandInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
 function genShuffle(arr){
   var a=arr.slice();
@@ -4658,7 +4672,11 @@ function refreshRow(idx){var d=qtyData[currentStore][idx]||{},tot=calcTotal(d);v
 function qtyKeyNav(e,inp){var idx=parseInt(inp.dataset.idx),field=inp.dataset.field;if(e.key==='Enter'){e.preventDefault();var next=document.querySelector('input[data-idx="'+(idx+1)+'"][data-field="'+field+'"]');if(next)next.focus();return;}if(e.key==='Backspace'){setTimeout(function(){if(inp.value===''||inp.value==='0'){var prev=document.querySelector('input[data-idx="'+(idx-1)+'"][data-field="'+field+'"]');if(prev)prev.focus();}},0);}}
 function updateStats(){var prods=getProds(),filled=0,total=0;for(var i=0;i<prods.length;i++){var t=calcTotal(qtyData[currentStore][i]||{});if(t>0)filled++;total+=t;}document.getElementById('statFilled').textContent=filled;document.getElementById('statTotal').textContent=total;}
 function switchStore(store){
-  currentStore=store;_activeFilterKey=null;updateFilterBtnState();
+  store=String(store||'').toUpperCase();
+  if(store!=='AEON'&&store!=='WATSONS'&&store!=='BOOTS')store='AEON';
+  currentStore=store;
+  if(!qtyData[currentStore])qtyData[currentStore]={};
+  _activeFilterKey=null;updateFilterBtnState();
   document.getElementById('sheetSelect').value=store;
   document.getElementById('tabAEON').className=store==='AEON'?'tab active':'tab';
   document.getElementById('tabWATSONS').className=store==='WATSONS'?'tab active':'tab';
@@ -4845,6 +4863,16 @@ function fixPDFManagerTimeInput(frame){
   input.autocomplete='off';
   input.maxLength=8;
   input.placeholder='HH:MM:SS';
+  input.style.width='100%';
+  input.style.padding='9px';
+  input.style.border='1px solid #d9dfe8';
+  input.style.borderRadius='8px';
+  input.style.fontSize='15px';
+  input.style.fontFamily='system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+  input.style.background='#fff';
+  input.style.color='#1b2430';
+  input.style.boxSizing='border-box';
+  input.style.height='auto';
   input.setAttribute('pattern','[0-2][0-9]:[0-5][0-9]:[0-5][0-9]');
   function clean(v,finalize){
     var s=String(v||'').replace(/[^0-9:]/g,'').slice(0,8);
@@ -5813,7 +5841,7 @@ function saveFormOpnameToHistory(){
   saveHistoryCacheToLS();
 
   // ── Tampilkan toast sukses segera — tidak perlu tunggu server ──
-  var destIsRepo=isRepoStore(storeCode);
+  var destIsRepo=isRepoStore(storeCode,storeName2);
   showToast(destIsRepo?'\u2705 Tersimpan ke Repository: '+name:'\u2705 Tersimpan ke History: '+name);
 
   // ── Jika user sedang berada di halaman History/Repository, render ulang dengan data lokal ──
@@ -5839,7 +5867,7 @@ async function renderHistoryList(){
       var itemDate=d.ts.split('T')[0];
       dateMatch=itemDate===filterDate;
     }
-    var notRepo=!isRepoStore(d.storeCode);
+    var notRepo=!isRepoStore(d.storeCode,d.storeName2||d.storeDisplay||d.name);
     return nameMatch&&dateMatch&&notRepo;
   });
   if(!filtered.length){
@@ -5883,6 +5911,7 @@ function confirmRunHistory(){
   // Restore data
   qtyData.AEON=item.qtyData&&item.qtyData.AEON?JSON.parse(JSON.stringify(item.qtyData.AEON)):{};
   qtyData.WATSONS=item.qtyData&&item.qtyData.WATSONS?JSON.parse(JSON.stringify(item.qtyData.WATSONS)):{};
+  qtyData.BOOTS=item.qtyData&&item.qtyData.BOOTS?JSON.parse(JSON.stringify(item.qtyData.BOOTS)):{};
   if(item.storeCode)document.getElementById('storeCode').value=item.storeCode;
   if(item.storeName2)document.getElementById('storeName2').value=item.storeName2;
   if(item.storeDisplay)document.getElementById('storeDisplay').textContent=item.storeDisplay;
@@ -5892,6 +5921,7 @@ function confirmRunHistory(){
     document.getElementById('sheetSelect').value=item.sheet;currentStore=item.sheet;
     document.getElementById('tabAEON').className=item.sheet==='AEON'?'tab active':'tab';
     document.getElementById('tabWATSONS').className=item.sheet==='WATSONS'?'tab active':'tab';
+    document.getElementById('tabBOOTS').className=item.sheet==='BOOTS'?'tab active':'tab';
   }
   saveToStorage();
   renderTable();
@@ -5924,10 +5954,10 @@ function confirmDelOneHistory(){
 function openHistoryClearAllModal(){document.getElementById('historyClearAllOverlay').classList.add('open');}
 function closeHistoryClearAllModal(){document.getElementById('historyClearAllOverlay').classList.remove('open');}
 function confirmClearAllHistory(){
-  var targetItems=_historyCache.filter(function(x){return !isRepoStore(x.storeCode);});
+  var targetItems=_historyCache.filter(function(x){return !isRepoStore(x.storeCode,x.storeName2||x.storeDisplay||x.name);});
   showToast('\u23F3 Menghapus...');
   Promise.all(targetItems.map(function(item){return deleteOneHistoryItem(item.id);})).then(function(){
-    _historyCache=_historyCache.filter(function(x){return isRepoStore(x.storeCode);});
+    _historyCache=_historyCache.filter(function(x){return isRepoStore(x.storeCode,x.storeName2||x.storeDisplay||x.name);});
     saveHistoryCacheToLS();
     closeHistoryClearAllModal();
     renderHistoryList();
@@ -5956,7 +5986,7 @@ async function renderRepositoryList(){
       var itemDate=d.ts.split('T')[0];
       dateMatch=itemDate===filterDate;
     }
-    var isRepo=isRepoStore(d.storeCode);
+    var isRepo=isRepoStore(d.storeCode,d.storeName2||d.storeDisplay||d.name);
     return nameMatch&&dateMatch&&isRepo;
   });
   if(!filtered.length){
@@ -6000,6 +6030,7 @@ function confirmRunRepository(){
   // Restore data
   qtyData.AEON=item.qtyData&&item.qtyData.AEON?JSON.parse(JSON.stringify(item.qtyData.AEON)):{};
   qtyData.WATSONS=item.qtyData&&item.qtyData.WATSONS?JSON.parse(JSON.stringify(item.qtyData.WATSONS)):{};
+  qtyData.BOOTS=item.qtyData&&item.qtyData.BOOTS?JSON.parse(JSON.stringify(item.qtyData.BOOTS)):{};
   if(item.storeCode)document.getElementById('storeCode').value=item.storeCode;
   if(item.storeName2)document.getElementById('storeName2').value=item.storeName2;
   if(item.storeDisplay)document.getElementById('storeDisplay').textContent=item.storeDisplay;
@@ -6009,6 +6040,7 @@ function confirmRunRepository(){
     document.getElementById('sheetSelect').value=item.sheet;currentStore=item.sheet;
     document.getElementById('tabAEON').className=item.sheet==='AEON'?'tab active':'tab';
     document.getElementById('tabWATSONS').className=item.sheet==='WATSONS'?'tab active':'tab';
+    document.getElementById('tabBOOTS').className=item.sheet==='BOOTS'?'tab active':'tab';
   }
   saveToStorage();
   renderTable();
@@ -6041,10 +6073,10 @@ function confirmDelOneRepository(){
 function openRepositoryClearAllModal(){document.getElementById('repositoryClearAllOverlay').classList.add('open');}
 function closeRepositoryClearAllModal(){document.getElementById('repositoryClearAllOverlay').classList.remove('open');}
 function confirmClearAllRepository(){
-  var targetItems=_historyCache.filter(function(x){return isRepoStore(x.storeCode);});
+  var targetItems=_historyCache.filter(function(x){return isRepoStore(x.storeCode,x.storeName2||x.storeDisplay||x.name);});
   showToast('\u23F3 Menghapus...');
   Promise.all(targetItems.map(function(item){return deleteOneHistoryItem(item.id);})).then(function(){
-    _historyCache=_historyCache.filter(function(x){return !isRepoStore(x.storeCode);});
+    _historyCache=_historyCache.filter(function(x){return !isRepoStore(x.storeCode,x.storeName2||x.storeDisplay||x.name);});
     saveHistoryCacheToLS();
     closeRepositoryClearAllModal();
     renderRepositoryList();
@@ -6083,6 +6115,7 @@ function loadFromStorage(){
       document.getElementById('sheetSelect').value=p.sheet;currentStore=p.sheet;
       document.getElementById('tabAEON').className=p.sheet==='AEON'?'tab active':'tab';
       document.getElementById('tabWATSONS').className=p.sheet==='WATSONS'?'tab active':'tab';
+      document.getElementById('tabBOOTS').className=p.sheet==='BOOTS'?'tab active':'tab';
     }
   }catch(e){}
 }
@@ -6097,12 +6130,13 @@ document.addEventListener('DOMContentLoaded',function(){
   document.getElementById('tanggal').value=getLocalDateStr();
   document.getElementById('badgeAEON').textContent=PRODUCTS.aeon.length;
   document.getElementById('badgeWATSONS').textContent=PRODUCTS.watsons.length;
-  document.getElementById('searchCount').textContent=PRODUCTS.aeon.length+' produk';
+  document.getElementById('badgeBOOTS').textContent=PRODUCTS.boots.length;
   loadFromStorage();
   loadHistoryCacheFromLS();
   loadLog();
   loadAudioFromStorage();
   renderTable();
+  document.getElementById('searchCount').textContent=getProds().length+' produk';
   renderStoreList('');
   updateUndoRedoUI();
   buildFilterOptList();
